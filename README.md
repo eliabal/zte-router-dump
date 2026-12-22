@@ -2,38 +2,53 @@
 
 **[Italiano](README.it.md)**
 
-Copy the flash memory of **your own** ZTE router to your computer, and decrypt its `config.bin`. No soldering, no serial port, no need to open the case.
+A small program that copies the memory of your own ZTE router to your computer and turns its configuration backup into a file you can read, without opening the router.
 
-## Download
+1. **Download it** from the [latest release](https://github.com/eliabal/zte-router-dump/releases/latest) and open it: [Windows](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-windows.exe) · [Mac M1 or newer](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-macos-apple-silicon.zip) · [Mac Intel](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-macos-intel.zip) · [Linux](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-linux-x64.tar.gz)
+2. **Press `1`, then Enter.** It creates the file `telnet_on.bin`.
+3. **On the router's page**, `http://192.168.1.1`, go to *Gestione & Diagnosi > Gestione del sistema > Gestione configurazione utente*. First save a backup (*Backup configurazione*), then restore `telnet_on.bin` (*Ripristino configurazione*) and wait for the router to restart.
+4. **Back in the program, press the number you need, then Enter.** Press Enter again at every question, without typing anything.
+    - `2` copies the system software
+    - `3` copies everything, passwords included
+    - `4` turns the backup into a readable file, `config.xml`, with your settings and passwords: when asked, drag the `config.bin` you saved into the window
+5. **When you have finished, press `5`** and restore `telnet_off.bin` in the same way, to close the access you opened.
 
-Get the file for your computer from the [latest release](../../releases/latest):
+**Never share the folder `PRIVATE-do-not-share` or your `config.bin`:** they contain your passwords.
 
-| Computer | File |
+## Do you have another router? Try it!
+
+So far it is confirmed only on the router in this table, but it may work on others:
+
+| Router | Firmware | Telnet | Copy | Decrypt |
+|---|---|---|---|---|
+| ZTE H2740 (TIM HUB+) | AGZDS_1.0.4 | yes | yes | yes |
+
+The H388X is a good candidate: its firmware contains the same telnet account and the same config format. Save the backup in step 3 before anything else, so you can go back.
+
+If you would like to help, **[tell us here whether it works or not](https://github.com/eliabal/zte-router-dump/issues/new?title=Router%20test%3A%20MODEL)**: write the router model, the firmware version and which steps worked. A "no" is useful too. We will add your router to the table. **Do not attach memory copies, `config.bin` or decrypted files.**
+
+Would you like to improve the code? Pull requests are welcome. The whole program is in `zte_router_dump.py`, and `python3 -m unittest discover tests` tests it against a simulated router.
+
+## If something goes wrong
+
+| What you see | What to do |
 |---|---|
-| Windows | `zte-router-dump-windows.exe` |
-| Mac, M1 or newer | `zte-router-dump-macos-apple-silicon.zip` |
-| Mac, Intel | `zte-router-dump-macos-intel.zip` |
-| Linux, x64 | `zte-router-dump-linux-x64.tar.gz` |
+| Windows shows a blue window | Click "More info", then "Run anyway". The program is not signed with a paid certificate. |
+| The Mac blocks the program | Open System Settings > Privacy & Security and click "Open Anyway". |
+| The computer asks about the network | Allow the program on **private networks**: the router sends the files to your computer. |
+| `Failed to connect` or `Timeout` | The firewall is still blocking the program. Allow it and try again. |
+| `cannot open telnet` | The router is still restarting, or step 3 did not work. Wait two minutes, then repeat it. |
+| `telnet login refused` | Your router uses another password. Do not keep trying: it locks itself for a while. |
+| The router's page has expired | Reload it, log in and try again. |
+| The router no longer works as before | Restore the backup you saved in step 3. |
 
-The programs are built by GitHub from the code in this repository, but they are not signed, so your system may warn you the first time:
+## Running it
 
-- **Windows:** if a blue window appears, "More info", then "Run anyway".
-- **Mac:** open it once, then go to System Settings > Privacy & Security and choose "Open Anyway".
+The programs are built by GitHub Actions from the code in this repository. If you would rather not run a downloaded program, use the Python script: `python3 zte_router_dump.py`. It needs Python 3.8 or newer and nothing else. With no arguments it shows the same menu.
 
-If you would rather not run a downloaded program, use the Python script: `python3 zte_router_dump.py`. It needs Python 3.8 or newer and nothing else.
+The router sends the files to your computer, so the computer must be connected directly to this router's network, not through a second router, and its firewall must allow incoming connections to the program.
 
-## How to use it
-
-Open the program: a menu guides you.
-
-1. **Choose 1.** It creates `telnet_on.bin` in the `zte-router-dump` folder of your user account.
-2. Open the router's web page and find the user configuration backup and restore section. **Download a normal backup first and keep it safe.** Then restore `telnet_on.bin`. Only the telnet settings change. The router restarts.
-3. **Choose 2** to copy the system software, or **3** to copy everything.
-    - Press Enter to accept the suggested address, user and password.
-    - The computer must be connected directly to this router's network, not through a second router.
-    - If your firewall asks, allow the program on **private** networks: the router sends the files to your computer. If you see `Failed to connect` or `Timeout`, the firewall is still blocking it.
-4. **Choose 4** to decrypt your `config.bin`.
-5. When you are done, **choose 5** and restore `telnet_off.bin`. While telnet is on, anyone on your home network can log in with the factory password.
+`telnet_off.bin` has the same format as `telnet_on.bin`, but it has not been tested on a real router yet.
 
 ## What you can share
 
@@ -43,14 +58,6 @@ Open the program: a menu guides you.
 | everything in `PRIVATE-do-not-share` | **Never.** It holds your serial number, keys, Wi-Fi and line passwords. |
 
 Your `config.bin` is protected only while nobody has your `tags` partition: with it, anyone can decrypt it.
-
-## Tested routers
-
-| Router | Firmware | Telnet | Copy | Decrypt |
-|---|---|---|---|---|
-| ZTE H2740 (TIM HUB+) | AGZDS_1.0.4 | yes | yes | yes |
-
-It may work on related models such as the H388X, whose firmware contains the same telnet account and the same config format, but nobody has confirmed it yet. If you try another router, please open an issue with the model, the firmware version and what happened. **Do not attach dumps, `config.bin` or decrypted files.**
 
 ## Command line
 

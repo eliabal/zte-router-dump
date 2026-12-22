@@ -2,38 +2,53 @@
 
 **[English](README.md)**
 
-Copia sul computer la memoria del **tuo** modem ZTE e decifra il suo `config.bin`. Senza saldature, senza porta seriale e senza aprire il modem.
+Un piccolo programma che copia sul computer la memoria del tuo modem ZTE e trasforma il backup della sua configurazione in un file leggibile, senza aprire il modem.
 
-## Scarica
+1. **Scaricalo** dall'[ultima versione](https://github.com/eliabal/zte-router-dump/releases/latest) e aprilo: [Windows](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-windows.exe) · [Mac M1 o più recente](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-macos-apple-silicon.zip) · [Mac Intel](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-macos-intel.zip) · [Linux](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-linux-x64.tar.gz)
+2. **Premi `1` e poi Invio.** Crea il file `telnet_on.bin`.
+3. **Nella pagina del modem**, `http://192.168.1.1`, vai in *Gestione & Diagnosi > Gestione del sistema > Gestione configurazione utente*. Prima salva un backup (*Backup configurazione*), poi ripristina `telnet_on.bin` (*Ripristino configurazione*) e aspetta che il modem si riavvii.
+4. **Torna al programma, premi il numero che ti serve e poi Invio.** A ogni domanda premi ancora Invio, senza scrivere nulla.
+    - `2` copia il software di sistema
+    - `3` copia tutto, password comprese
+    - `4` trasforma il backup in un file leggibile, `config.xml`, con le tue impostazioni e password: quando te lo chiede, trascina nella finestra il `config.bin` che hai salvato
+5. **Quando hai finito, premi `5`** e ripristina `telnet_off.bin` allo stesso modo, per chiudere l'accesso che avevi aperto.
 
-Prendi il file adatto al tuo computer dall'[ultima versione](../../releases/latest):
+**Non condividere mai la cartella `PRIVATE-do-not-share` né il tuo `config.bin`:** contengono le tue password.
 
-| Computer | File |
+## Hai un altro router? Provalo!
+
+Finora il funzionamento è confermato solo sul router in questa tabella, ma potrebbe funzionare anche su altri:
+
+| Router | Firmware | Telnet | Copia | Decifratura |
+|---|---|---|---|---|
+| ZTE H2740 (TIM HUB+) | AGZDS_1.0.4 | sì | sì | sì |
+
+L'H388X è un buon candidato: il suo firmware contiene lo stesso account telnet e lo stesso formato di configurazione. Prima di tutto salva il backup del passo 3, così puoi tornare indietro.
+
+Se ti fa piacere contribuire, **[facci sapere qui se funziona o no](https://github.com/eliabal/zte-router-dump/issues/new?title=Router%20test%3A%20MODEL)**: scrivi il modello del router, la versione del firmware e quali passaggi sono riusciti. Anche un "no" è utile. Aggiungeremo il tuo router alla tabella. **Non allegare copie della memoria, `config.bin` o file decifrati.**
+
+Vuoi migliorare il codice? Le pull request sono benvenute. Tutto il programma è in `zte_router_dump.py`, e `python3 -m unittest discover tests` lo prova con un router simulato.
+
+## Se qualcosa non va
+
+| Cosa vedi | Cosa fare |
 |---|---|
-| Windows | `zte-router-dump-windows.exe` |
-| Mac M1 o più recente | `zte-router-dump-macos-apple-silicon.zip` |
-| Mac Intel | `zte-router-dump-macos-intel.zip` |
-| Linux x64 | `zte-router-dump-linux-x64.tar.gz` |
+| Windows mostra una finestra blu | Fai clic su "Ulteriori informazioni" e poi su "Esegui comunque". Il programma non è firmato con un certificato a pagamento. |
+| Il Mac blocca il programma | Apri Impostazioni di Sistema > Privacy e sicurezza e fai clic su "Apri comunque". |
+| Il computer chiede il permesso per la rete | Consenti il programma sulle **reti private**: è il modem a inviare i file al computer. |
+| `Failed to connect` o `Timeout` | Il firewall blocca ancora il programma. Consentilo e riprova. |
+| `cannot open telnet` | Il modem si sta ancora riavviando, oppure il passo 3 non è riuscito. Aspetta due minuti, poi ripetilo. |
+| `telnet login refused` | Il tuo modem usa un'altra password. Non insistere: si blocca per un po'. |
+| La pagina del modem è scaduta | Ricaricala, accedi di nuovo e riprova. |
+| Il modem non funziona più come prima | Ripristina il backup salvato al passo 3. |
 
-I programmi sono compilati da GitHub a partire dal codice di questa pagina, ma non sono firmati. La prima volta il sistema potrebbe quindi mostrare un avviso:
+## Esecuzione
 
-- **Windows:** se compare una finestra blu, "Ulteriori informazioni", poi "Esegui comunque".
-- **Mac:** aprilo una volta, poi vai in Impostazioni di Sistema > Privacy e sicurezza e scegli "Apri comunque".
+I programmi sono compilati da GitHub Actions a partire dal codice di questo repository. Se preferisci non usare un programma scaricato, c'è lo script Python: `python3 zte_router_dump.py`. Serve solo Python 3.8 o successivo. Senza argomenti mostra lo stesso menu.
 
-Se preferisci non usare un programma scaricato, c'è lo script Python: `python3 zte_router_dump.py`. Serve solo Python 3.8 o successivo.
+È il modem a inviare i file al computer. Il computer deve quindi essere collegato direttamente alla rete di questo modem, non attraverso un secondo router, e il suo firewall deve accettare le connessioni in entrata verso il programma.
 
-## Come si usa
-
-Apri il programma: ti guida un menu in inglese.
-
-1. **Scegli 1.** Crea `telnet_on.bin` nella cartella `zte-router-dump` del tuo utente.
-2. Apri la pagina web del modem e cerca la sezione di backup e ripristino della configurazione utente. **Prima scarica un backup normale e conservalo.** Poi ripristina `telnet_on.bin`. Cambiano solo le impostazioni di telnet. Il modem si riavvia.
-3. **Scegli 2** per copiare il software di sistema, oppure **3** per copiare tutto.
-    - Premi Invio per accettare indirizzo, utente e password proposti.
-    - Il computer deve essere collegato direttamente alla rete di questo modem, non attraverso un secondo router.
-    - Se il firewall lo chiede, consenti il programma sulle reti **private**: è il modem a inviare i file al computer. Se leggi `Failed to connect` o `Timeout`, il firewall lo sta ancora bloccando.
-4. **Scegli 4** per decifrare il tuo `config.bin`.
-5. Quando hai finito, **scegli 5** e ripristina `telnet_off.bin`. Finché telnet è acceso, chiunque sia nella tua rete di casa può entrare con la password di fabbrica.
+`telnet_off.bin` ha lo stesso formato di `telnet_on.bin`, ma non è ancora stato provato su un modem vero.
 
 ## Cosa puoi condividere
 
@@ -43,14 +58,6 @@ Apri il programma: ti guida un menu in inglese.
 | tutto ciò che è in `PRIVATE-do-not-share` | **Mai.** Contiene seriale, chiavi, password del Wi-Fi e della linea. |
 
 Il tuo `config.bin` è protetto solo finché nessuno ha la tua partizione `tags`: con quella, chiunque può decifrarlo.
-
-## Modem provati
-
-| Modem | Firmware | Telnet | Copia | Decifratura |
-|---|---|---|---|---|
-| ZTE H2740 (TIM HUB+) | AGZDS_1.0.4 | sì | sì | sì |
-
-Potrebbe funzionare su modelli simili come l'H388X, il cui firmware contiene lo stesso account telnet e lo stesso formato di configurazione, ma nessuno l'ha ancora confermato. Se provi un altro modem, apri una issue con modello, versione del firmware e risultato. **Non allegare copie della memoria, `config.bin` o file decifrati.**
 
 ## Avvertenze
 
