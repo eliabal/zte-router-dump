@@ -6,7 +6,7 @@ A small program that copies the memory of your own ZTE router to your computer a
 
 1. **Download it** from the [latest release](https://github.com/eliabal/zte-router-dump/releases/latest) and open it: [Windows](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-windows.exe) · [Mac M1 or newer](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-macos-apple-silicon.zip) · [Mac Intel](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-macos-intel.zip) · [Linux](https://github.com/eliabal/zte-router-dump/releases/latest/download/zte-router-dump-linux-x64.tar.gz)
 2. **Press `1`, then Enter.** It creates the file `telnet_on.bin`.
-3. **On the router's page**, `http://192.168.1.1`, go to *Gestione & Diagnosi > Gestione del sistema > Gestione configurazione utente*. First save a backup (*Backup configurazione*), then restore `telnet_on.bin` (*Ripristino configurazione*) and wait for the router to restart.
+3. **On the router's page**, `http://192.168.1.1`, go to *Management & Diagnosis > System Management > User Configuration Management*. First save a backup (*Backup Configuration*), then restore `telnet_on.bin` (*Restore Configuration*) and wait for the router to restart.
 4. **Back in the program, press the number you need, then Enter.** Press Enter again at every question, without typing anything.
     - `2` copies the system software
     - `3` copies everything, passwords included
