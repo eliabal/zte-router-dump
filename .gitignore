@@ -1,0 +1,11 @@
+# Dumps and configurations contain keys and passwords: never commit them
+*.bin
+*.xml
+*.part
+router-dump/
+PRIVATE-do-not-share/
+__pycache__/
+build/
+dist/
+*.spec
+.DS_Store
